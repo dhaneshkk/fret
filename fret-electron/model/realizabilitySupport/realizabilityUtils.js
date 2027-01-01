@@ -16,7 +16,8 @@ const process = require('process');
 const fs=require("fs");
 const constants = require('../../app/parser/Constants');
 
-var analysisPath = require("os").homedir() + '/Documents/fret-analysis/';
+// FRET_ANALYSIS_DIR (set by `fretcli --db`) keeps a run's files out of ~/Documents
+var analysisPath = process.env.FRET_ANALYSIS_DIR ? require('path').resolve(process.env.FRET_ANALYSIS_DIR) + '/' : require("os").homedir() + '/Documents/fret-analysis/';
 
 export {
     retrieveRequirementsFromComponent as retrieveRequirementsFromComponent,
@@ -271,7 +272,7 @@ function checkRealizability(selectedProject, components, rlzState, selectedReqs)
   const {selected, ccSelected, monolithic, compositional, timeout, realizableTraceLength, projectReport, retainFiles, selectedEngine} = rlzState;
 
   if (!fs.existsSync(analysisPath)) {
-    fs.mkdirSync(analysisPath);
+    fs.mkdirSync(analysisPath, { recursive: true });
   }
 
   var actualTimeout = (timeout === '' ? '900' : timeout.toString());

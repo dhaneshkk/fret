@@ -37,46 +37,48 @@ async function csvToJsonConvert (importedInfo) {
 
 async function importRequirements (data, projects) {
 
-  //console.log('convertAndImportRequirements.importRequirements data: ', data)
-  // console.log('convertAndImportRequirements.importRequirements projects: ', projects)
-
   data.forEach((d) => {
     if (d.project && !projects.includes(d.project)){
       projects.push(d.project);
     }
   })
-  //If new projects were introduced through the imported reqs, update FRET_PROJECTS in db
-  await leveldbDB.get('FRET_PROJECTS').then((doc) => {
-    return leveldbDB.put({
+
+  // Each step is awaited, and the requirements are written before the variables are
+  // derived from them. Before, bulkDocs and populateVariables ran unawaited, so a caller
+  // that went on at once (the GUI's analysis sync, or the CLI exiting) could miss them.
+  try {
+    const doc = await leveldbDB.get('FRET_PROJECTS');
+    await leveldbDB.put({
       _id: 'FRET_PROJECTS',
       _rev: doc._rev,
       names: projects.filter(project => project !== Default_Project_name)
-    })
-  }).catch((err) => {
+    });
+  } catch (err) {
     console.log(err);
-  }).then(() => {
-    // KT return setChangeRequirementFlag_main(true)
-    //console.log('Not setting setChangeRequirementFlag_main')
-  }).
-  then(() => {
-    leveldbDB.bulkDocs(data)
-    //console.log('convertAndImportRequirements.importRequirements leveldbDB.bulkDocs(data): ')
-  }).
-    then(() => {
-      // KT setChangeRequirementFlag_main(false);
-      modelSupport.populateVariables();
-      //console.log('convertAndImportRequirements.importRequirements last then: ')
-    }).
-  catch((err) => {
+  }
+  let results = [];
+  try {
+    results = await leveldbDB.bulkDocs(data);
+    await modelSupport.populateVariables();
+  } catch (err) {
     console.log(err);
-  });
-
+  }
+  return results;
 }
 
 async function importVariables (variables) {
   const projectsList = new Set(await getAllProjects());
   const variablesToSave = variables.filter(({project, component_name, file_path}) => (projectsList.has(project) && !!component_name) || !!file_path);
-  await modelDB.bulkDocs(variablesToSave);
+  // importRequirements has already derived (untyped) variable documents with the same
+  // ids from the requirements; update those in place, the imported fields winning.
+  // Without the current _rev the write is refused as a conflict and the imported types
+  // are lost.
+  const ids = variablesToSave.map(v => v._id).filter(Boolean);
+  const current = ids.length ? await modelDB.allDocs({ keys: ids }) : { rows: [] };
+  const revs = {};
+  current.rows.forEach(r => { if (r.value && !r.value.deleted) revs[r.id] = r.value.rev; });
+  const docs = variablesToSave.map(({ _rev, ...v }) => (revs[v._id] ? { ...v, _rev: revs[v._id] } : v));
+  await modelDB.bulkDocs(docs);
   return variablesToSave;
 }
 

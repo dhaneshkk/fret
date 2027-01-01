@@ -44,7 +44,8 @@ async function getProjects(){
     return leveldbDB.get('FRET_PROJECTS').then((doc) => {
       return doc.names;        
     }).catch((err) => {
-      console.log(err);
+      // not_found: a new database, before fretDB.js has written its first project list
+      if (err.status !== 404) console.log(err);
       return []
     });
 }

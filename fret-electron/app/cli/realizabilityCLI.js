@@ -197,7 +197,7 @@ function checkRealizabilityCLI(program, project, component, options) {
     }).catch(err => printProgramError(err))
   } else {
     let missingDependencies = dependencyCheckObj.missingDependencies
-    requiredDependenciesMessage = 'No valid solver configuration can be found. Cannot detect dependencies: ' + missingDependencies.map (mD => (mD === 'aeval' ? 'aeval (optional)' : mD)).toString()
+    const requiredDependenciesMessage = 'No valid solver configuration can be found. Cannot detect dependencies: ' + missingDependencies.map (mD => (mD === 'aeval' ? 'aeval (optional)' : mD)).toString()
     printProgramError(new Error(requiredDependenciesMessage));
   }
 }

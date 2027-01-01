@@ -3,6 +3,7 @@
 The FRET CLI was created to provide means of access to FRET features using a command-line application. The following features are available:
 
 1. See list of projects in the database and system components in a specified project.
+1. Import requirements, and the types of their variables, from a file (FRET's JSON export, the same JSON written by hand, or plain FRETish), without the GUI.
 2. Perform realizability checking of a system component and diagnosis of unrealizable components. All of the configuration options that are available in FRET area also available for use here (e.g. compositional realizability checking, engine options, saving reports).
 3. Output the metric temporal logic formula of choice, for a valid FRETish input.
 
@@ -24,6 +25,9 @@ npm run start-cli --
 ```
 
 > [!TIP]
+> To run the CLI without installing the GUI (no Electron), use the package in [`fret-cli`](../../../../fret-cli/README.md).
+
+> [!TIP]
 > In order to minimize the required command's length, we recommend using the provided `sh` script under `fret/tools/Scripts/cli/fretcli`. Further modification of the script is required before it can be used. See the [script content](../../../../tools/Scripts/cli/fretcli) for further details.
 
 
@@ -38,15 +42,34 @@ FRET Command Line Interface
 
 Options:
   --debug                                        enable debugging output
+  --db <dir>                                     use the FRET databases in <dir> (created if missing) instead of ~/Documents/fret-db and model-db; must come before the command
   -h, --help                                     display help for command
 
 Commands:
   list [project]                                 show list of projects, or system components of [project]
+  import [options] <file>                        import requirements (and variable types) from a file
   realizability [options] <project> <component>  check realizability of a system component in the given project
   formalize [options] <fretish>                  returns specified formalization for valid FRETish sentences
   help [command]                                 display help for command
 ```
 
+
+## Separate databases
+
+`--db <dir>`, given before the command, keeps everything a run writes in `<dir>`: the requirements (`fret-db`), the variables (`model-db`) and the analysis files (`fret-analysis`). Without it, the CLI uses the same databases as the GUI, under `~/Documents`. The environment variables `FRET_LEVEL_DB`, `FRET_MODEL_DB` and `FRET_ANALYSIS_DIR` set the three paths one by one; a path that does not exist yet is created.
+
+## Importing requirements
+
+```
+fret/fret-electron$ npm run --silent start-cli -- --db ./run import --project Safety camera-guard.json
+Imported 3 requirement(s) into Safety.
+  Safety:camera_guard: 6 variable(s), all mapped, ready for realizability
+```
+
+- `import` reads FRET's own JSON export (the GUI's export of requirements and variables), the same JSON written by hand, or a text file of FRETish requirements, one `ID: sentence` per line (`#` starts a comment).
+- Nothing is written unless the whole file is valid: every parse error, duplicate and bad variable type is reported at once, with exit code 1. Requirements already in the database (same project and requirement ID) are refused.
+- Hand-written variables set the `idType` (`Input`, `Output` or `Function`) and, for Input and Output, the `dataType` of the variables FRET derives from the requirements, by the same rule as the variable editor.
+- `--project <name>` is the project for requirements and variables that do not name one; `--dry-run` only checks the file and prints each formula; `--json` prints the result as JSON.
 
 ## Realizability checking
 A detailed list of commands and options for the `realizability` command are shown below.
