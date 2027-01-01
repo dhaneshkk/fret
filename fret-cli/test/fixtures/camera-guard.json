@@ -1,0 +1,15 @@
+{
+  "requirements": [
+    { "reqid": "CG-1", "fulltext": "when in_red_zone & !helmet the camera_guard shall immediately satisfy alarm" },
+    { "reqid": "CG-2", "fulltext": "when maintenance the camera_guard shall immediately satisfy !alarm" },
+    { "reqid": "CG-3", "fulltext": "upon camera_offline the camera_guard shall within 30 ticks satisfy offline_notice" }
+  ],
+  "variables": [
+    { "component_name": "camera_guard", "variable_name": "in_red_zone", "idType": "Input", "dataType": "boolean" },
+    { "component_name": "camera_guard", "variable_name": "helmet", "idType": "Input", "dataType": "boolean" },
+    { "component_name": "camera_guard", "variable_name": "maintenance", "idType": "Input", "dataType": "boolean" },
+    { "component_name": "camera_guard", "variable_name": "camera_offline", "idType": "Input", "dataType": "boolean" },
+    { "component_name": "camera_guard", "variable_name": "alarm", "idType": "Output", "dataType": "boolean" },
+    { "component_name": "camera_guard", "variable_name": "offline_notice", "idType": "Output", "dataType": "boolean" }
+  ]
+}

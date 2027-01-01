@@ -27,7 +27,7 @@ function extractSemantics (text) {
 };
 
 function batchCreateOrUpdate (variables) {
-  modelDB.bulkDocs(variables).catch(err => {
+  return modelDB.bulkDocs(variables).catch(err => {
     console.log('error', err)
   });
 };
@@ -60,7 +60,8 @@ async  function populateVariables() {
     let requirementVariables = {};
     let rows = [];
     //let shouldUpdate = false;
-    leveldbDB.allDocs({
+    // Returned, so a caller can await the variable documents being written.
+    return leveldbDB.allDocs({
       include_docs: true,
     }).then((result) => {
       // rows are requirement data in db
@@ -148,7 +149,7 @@ async  function populateVariables() {
           }
       }
     })}).then(() => {
-          batchCreateOrUpdate(Object.values(mapIdsToVariables));
+          return batchCreateOrUpdate(Object.values(mapIdsToVariables));
     }).catch((err) => {
       console.log(err);
     })

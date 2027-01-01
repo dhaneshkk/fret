@@ -14,7 +14,8 @@ const constants = require('../app/parser/Constants');
 const HSNode = require('./HSNode.js');
 const ejsCache_realize = require('../support/RealizabilityTemplates/ejsCache_realize');
 const realizabilityCheck = require('./realizabilityCheck.js');
-var analysisPath = require("os").homedir() + '/Documents/fret-analysis/';
+// FRET_ANALYSIS_DIR (set by `fretcli --db`) keeps a run's files out of ~/Documents
+var analysisPath = process.env.FRET_ANALYSIS_DIR ? require('path').resolve(process.env.FRET_ANALYSIS_DIR) + '/' : require("os").homedir() + '/Documents/fret-analysis/';
 
 class DiagnosisEngine {
 

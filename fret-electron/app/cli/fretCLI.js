@@ -3,17 +3,23 @@
 // The “FRET : Formal Requirements Elicitation Tool - Version 3.0” software is licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0. 
 // 
 // Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+// first: sets the database paths from --db before model/fretDB.js is loaded
+import './dbFromArgv.js';
 const { program, Option } = require('commander');
 
 import { parseSolverValue, parseIntegerValue, printProgramError} from './cliUtils.js';
-import { checkRealizabilityCLI } from './realizabilityCLI.js';
-import { formalizeCLI } from './formalizeCLI.js'
-import { listCLI } from './listCLI.js'
+// Each command's module is loaded when it runs: list, import and realizability open
+// FRET's databases as they load, and formalize needs none, so it touches no database.
+const listCLI = (...a) => require('./listCLI.js').listCLI(...a);
+const importCLI = (...a) => require('./importCLI.js').importCLI(...a);
+const checkRealizabilityCLI = (...a) => require('./realizabilityCLI.js').checkRealizabilityCLI(...a);
+const formalizeCLI = (...a) => require('./formalizeCLI.js').formalizeCLI(...a);
 
 program
   .name('fretcli')
   .description('FRET Command Line Interface')
   .option('--debug','enable debugging output')
+  .option('--db <dir>', 'use the FRET databases in <dir> (created if missing) instead of ~/Documents/fret-db and model-db; must come before the command')
 
 program.showHelpAfterError();
 
@@ -50,6 +56,21 @@ program
       checkRealizabilityCLI(program, project, component, options);
     } catch (err) {
       printProgramError(err)
+    }
+  })
+
+program
+  .command('import')
+  .description('import requirements (and variable types) from a file: FRET\'s JSON export, the same JSON written by hand, or plain FRETish, one requirement per line. Nothing is written unless the whole file is valid')
+  .argument('<file>', 'a .json file, or a text file of "ID: FRETish sentence" lines')
+  .option('--project <name>', 'project for requirements and variables that do not name one')
+  .option('--dry-run', 'only check that every requirement is valid FRETish and print its formula')
+  .option('--json', 'print the result as JSON')
+  .action((file, options) => {
+    try {
+      importCLI(file, options).catch(err => printProgramError(err));
+    } catch (err) {
+      printProgramError(err);
     }
   })
 

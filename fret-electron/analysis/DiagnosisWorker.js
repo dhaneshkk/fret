@@ -99,7 +99,7 @@ class DiagnosisEngine {
     var localMap = new Map();
     // try {
     if (!fs.existsSync(this.tmppath)) {
-      fs.mkdirSync(this.tmppath);
+      fs.mkdirSync(this.tmppath, { recursive: true });
     }
     for (let eng in this.engines) {
       var propertyList = this.engines[eng].properties.map(p => p.reqid);

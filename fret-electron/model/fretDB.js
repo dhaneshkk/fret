@@ -23,22 +23,22 @@ if (process.env.FRET_TESTING) {
   modelDBname = userDocumentsFolder + '/model-ext-db';
 }
 
+// An explicit database path is used as given. Before, a path that did not exist yet was
+// ignored without a word and the databases under ~/Documents were used instead, so a
+// script asking for a fresh database (`fretcli --db DIR`) wrote into the user's own.
+// Only the parent folder is created: PouchDB creates the database folder itself.
+function explicitDB(envName) {
+  const dbPath = path.resolve(process.env[envName]);
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  return dbPath;
+}
+
 if (process.env.FRET_MODEL_DB){
-  // console.log('process.env.FRET_MODEL_DB: ',process.env.FRET_MODEL_DB)
-  if (fs.existsSync(process.env.FRET_MODEL_DB)) {
-    modelDBname = process.env.FRET_MODEL_DB;
-  } else {
-    // console.log('fs.existsSync(process.env.FRET_MODEL_DB) return  ',fs.existsSync(process.env.FRET_MODEL_DB))
-  }
+  modelDBname = explicitDB('FRET_MODEL_DB');
 }
 
 if (process.env.FRET_LEVEL_DB){
-  // console.log('process.env.FRET_LEVEL_DB: ',process.env.FRET_LEVEL_DB)
-  if (fs.existsSync(process.env.FRET_LEVEL_DB)) {
-    leveldbDBname = process.env.FRET_LEVEL_DB;
-  } else {
-    // console.log('fs.existsSync(process.env.FRET_LEVEL_DB) return  ',fs.existsSync(process.env.FRET_LEVEL_DB))
-  }
+  leveldbDBname = explicitDB('FRET_LEVEL_DB');
 }
 
 // console.log('leveldbDBname: ',leveldbDBname)
@@ -55,7 +55,7 @@ leveldbDB.info().then(function (info) {
 
 modelDB.info().then(function (info){
 }).catch(function (err) {
-  console.log('Error for modelDB');
+  console.error('Error for modelDB');
   console.error(err);
 })
 
@@ -112,7 +112,7 @@ leveldbDB.get(FRET_PROJECTS_DBKEY).catch((err) => {
         _id: FRET_PROJECTS_DBKEY,
         names: projectNames
       }).then((response) => {
-        console.log('Initialized project properties for the first time.')
+        console.error('Initialized project properties for the first time.')   // stderr: keeps a CLI's stdout (--json) clean
       })
     })
   }

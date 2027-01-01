@@ -1,0 +1,4 @@
+# one requirement per line: ID: FRETish sentence
+CG-1: when in_red_zone & !helmet the camera_guard shall immediately satisfy alarm
+CG-3: upon camera_offline the camera_guard shall within 30 ticks satisfy offline_notice
+the camera_guard shall always satisfy alarm | !alarm
